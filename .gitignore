@@ -1,0 +1,21 @@
+# Project metadata (contains secrets)
+project.json
+project.tmp
+
+# Environment files
+.env
+.env.local
+*.key
+*.pem
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store

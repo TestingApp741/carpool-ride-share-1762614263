@@ -1,0 +1,412 @@
+<header role="banner" aria-label="Ride Details Header" style="background:#004d40;color:#fff;padding:1rem;">
+  <h1 id="ride-title" style="margin:0;font-size:1.5rem;">Ride from <span id="origin"></span> to <span id="destination"></span></h1>
+  <p id="ride-date-time" style="margin:0.25rem 0 0 0;font-size:1rem;"></p>
+</header>
+
+<main role="main" aria-labelledby="ride-title" style="padding:1rem;max-width:900px;margin:auto;">
+
+  <section aria-label="Route Map" style="margin-bottom:1rem;">
+    <h2 style="font-size:1.25rem;margin-bottom:0.5rem;">Route Map</h2>
+    <div id="map-container" style="width:100%;height:300px;border:1px solid #ccc;border-radius:8px;background:#e0e0e0;position:relative;">
+      <canvas id="route-map" width="800" height="300" aria-label="Route map visualization" role="img" style="width:100%;height:100%;border-radius:8px;"></canvas>
+      <div id="map-loading" aria-live="polite" style="position:absolute;top:50%;left:50%;transform:translate(-50%, -50%);font-size:1rem;color:#555;">Loading map...</div>
+    </div>
+  </section>
+
+  <section aria-label="Ride Information" style="margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:1rem;">
+    <article aria-label="Driver Information" style="flex:1 1 300px; border:1px solid #ccc; border-radius:8px; padding:1rem; background:#fafafa;">
+      <h2 style="font-size:1.25rem;margin-top:0;">Driver</h2>
+      <div id="driver-info" style="display:flex;align-items:center;gap:1rem;">
+        <img id="driver-avatar" src="" alt="Driver profile picture" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid #bbb;">
+        <div>
+          <p id="driver-name" style="margin:0;font-weight:bold;font-size:1.1rem;"></p>
+          <p id="driver-rating" aria-label="Driver rating" style="margin:0;color:#666;font-size:0.9rem;"></p>
+          <p id="driver-contact" style="margin:0;color:#00796b;font-size:0.9rem;"></p>
+        </div>
+      </div>
+    </article>
+
+    <article aria-label="Passengers Information" style="flex:1 1 300px; border:1px solid #ccc; border-radius:8px; padding:1rem; background:#fafafa;">
+      <h2 style="font-size:1.25rem;margin-top:0;">Passengers (<span id="passenger-count">0</span>)</h2>
+      <ul id="passenger-list" style="list-style:none;padding-left:0;max-height:150px;overflow-y:auto;margin:0;">
+        <li style="color:#666;font-style:italic;">Loading passengers...</li>
+      </ul>
+    </article>
+  </section>
+
+  <section aria-label="Join Ride" style="margin-bottom:1rem;">
+    <h2 style="font-size:1.25rem;margin-bottom:0.5rem;">Join this Ride</h2>
+    <form id="join-ride-form" aria-describedby="join-status" novalidate style="display:flex;flex-direction:column;gap:0.5rem;max-width:400px;">
+      <label for="join-message" style="font-weight:bold;">Message to Driver (optional)</label>
+      <textarea id="join-message" name="join-message" rows="3" placeholder="Introduce yourself or ask questions" style="resize:vertical;padding:0.5rem;border:1px solid #ccc;border-radius:4px;font-size:1rem;"></textarea>
+      <button type="submit" id="join-button" style="background:#00796b;color:#fff;border:none;padding:0.75rem 1rem;border-radius:4px;font-size:1rem;cursor:pointer;">Request to Join</button>
+      <p id="join-status" role="alert" aria-live="assertive" style="color:#d32f2f;min-height:1.2em;margin:0;font-weight:bold;"></p>
+    </form>
+  </section>
+
+  <section aria-label="User Reviews" style="margin-bottom:2rem;">
+    <h2 style="font-size:1.25rem;margin-bottom:0.5rem;">User Reviews</h2>
+    <div id="reviews-container" style="border:1px solid #ccc; border-radius:8px; padding:1rem; background:#fafafa; max-height:300px; overflow-y:auto;">
+      <p id="reviews-loading" style="color:#666;font-style:italic;">Loading reviews...</p>
+      <ul id="reviews-list" style="list-style:none;padding-left:0;margin:0;display:none;"></ul>
+    </div>
+  </section>
+
+</main>
+
+<footer role="contentinfo" style="text-align:center;padding:1rem;color:#666;font-size:0.9rem;border-top:1px solid #ccc;">
+  &copy; 2024 Carpool App
+</footer>
+
+<style>
+  /* Scrollbar styling for passenger list and reviews */
+  #passenger-list::-webkit-scrollbar,
+  #reviews-list::-webkit-scrollbar {
+    width: 8px;
+  }
+  #passenger-list::-webkit-scrollbar-thumb,
+  #reviews-list::-webkit-scrollbar-thumb {
+    background-color: #00796b;
+    border-radius: 4px;
+  }
+  #passenger-list::-webkit-scrollbar-track,
+  #reviews-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+  /* Focus styles for accessibility */
+  button:focus,
+  textarea:focus {
+    outline: 3px solid #004d40;
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  (() => {
+    "use strict";
+
+    // Elements
+    const originEl = document.getElementById('origin');
+    const destinationEl = document.getElementById('destination');
+    const dateTimeEl = document.getElementById('ride-date-time');
+    const driverNameEl = document.getElementById('driver-name');
+    const driverAvatarEl = document.getElementById('driver-avatar');
+    const driverRatingEl = document.getElementById('driver-rating');
+    const driverContactEl = document.getElementById('driver-contact');
+    const passengerListEl = document.getElementById('passenger-list');
+    const passengerCountEl = document.getElementById('passenger-count');
+    const joinForm = document.getElementById('join-ride-form');
+    const joinMessageInput = document.getElementById('join-message');
+    const joinStatusEl = document.getElementById('join-status');
+    const joinButton = document.getElementById('join-button');
+    const reviewsContainer = document.getElementById('reviews-container');
+    const reviewsList = document.getElementById('reviews-list');
+    const reviewsLoading = document.getElementById('reviews-loading');
+    const mapCanvas = document.getElementById('route-map');
+    const mapLoading = document.getElementById('map-loading');
+    const ctx = mapCanvas.getContext('2d');
+
+    // Simulated ride data (would be fetched from backend API)
+    const rideId = window.location.pathname.match(/\/rides\/(\d+)/)?.[1] || null;
+
+    if (!rideId) {
+      document.body.innerHTML = '<p style="color:red;text-align:center;margin-top:2rem;">Invalid ride ID. Unable to load ride details.</p>';
+      return;
+    }
+
+    // Utility: Format date/time in user-friendly way
+    function formatDateTime(isoString) {
+      try {
+        const dt = new Date(isoString);
+        return dt.toLocaleString(undefined, {
+          weekday: 'short',
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+      } catch {
+        return isoString;
+      }
+    }
+
+    // Utility: Render star rating (out of 5)
+    function renderStars(rating) {
+      const fullStars = Math.floor(rating);
+      const halfStar = rating % 1 >= 0.5;
+      let stars = '';
+      for (let i = 0; i < fullStars; i++) stars += '★';
+      if (halfStar) stars += '½';
+      while (stars.length < 5) stars += '☆';
+      return stars;
+    }
+
+    // Fetch ride details from backend API
+    async function fetchRideDetails() {
+      try {
+        const response = await fetch(`/api/rides/${rideId}`);
+        if (!response.ok) throw new Error(`Failed to fetch ride details: ${response.status}`);
+        return await response.json();
+      } catch (error) {
+        console.error(error);
+        alert('Error loading ride details. Please try again later.');
+        return null;
+      }
+    }
+
+    // Fetch reviews for ride
+    async function fetchReviews() {
+      try {
+        const response = await fetch(`/api/rides/${rideId}/reviews`);
+        if (!response.ok) throw new Error(`Failed to fetch reviews: ${response.status}`);
+        return await response.json();
+      } catch (error) {
+        console.error(error);
+        return [];
+      }
+    }
+
+    // Draw route on canvas using polyline points (Google encoded polyline format)
+    // Decodes polyline string to array of lat/lng points
+    function decodePolyline(encoded) {
+      let points = [];
+      let index = 0, len = encoded.length;
+      let lat = 0, lng = 0;
+
+      while (index < len) {
+        let b, shift = 0, result = 0;
+        do {
+          b = encoded.charCodeAt(index++) - 63;
+          result |= (b & 0x1f) << shift;
+          shift += 5;
+        } while (b >= 0x20);
+        let dlat = ((result & 1) ? ~(result >> 1) : (result >> 1));
+        lat += dlat;
+
+        shift = 0;
+        result = 0;
+        do {
+          b = encoded.charCodeAt(index++) - 63;
+          result |= (b & 0x1f) << shift;
+          shift += 5;
+        } while (b >= 0x20);
+        let dlng = ((result & 1) ? ~(result >> 1) : (result >> 1));
+        lng += dlng;
+
+        points.push({lat: lat / 1e5, lng: lng / 1e5});
+      }
+      return points;
+    }
+
+    // Render route polyline on canvas
+    function renderRoutePolyline(polyline) {
+      if (!polyline) {
+        mapLoading.textContent = 'No route data available.';
+        return;
+      }
+      const points = decodePolyline(polyline);
+      if (!points.length) {
+        mapLoading.textContent = 'No route points found.';
+        return;
+      }
+
+      // Clear canvas
+      ctx.clearRect(0, 0, mapCanvas.width, mapCanvas.height);
+
+      // Calculate bounds
+      let minLat = points[0].lat, maxLat = points[0].lat;
+      let minLng = points[0].lng, maxLng = points[0].lng;
+      points.forEach(p => {
+        if (p.lat < minLat) minLat = p.lat;
+        if (p.lat > maxLat) maxLat = p.lat;
+        if (p.lng < minLng) minLng = p.lng;
+        if (p.lng > maxLng) maxLng = p.lng;
+      });
+
+      // Padding in pixels
+      const padding = 20;
+
+      // Map lat/lng to canvas coordinates
+      function mapX(lng) {
+        return padding + ((lng - minLng) / (maxLng - minLng)) * (mapCanvas.width - 2 * padding);
+      }
+      function mapY(lat) {
+        // Invert Y axis because canvas origin is top-left
+        return mapCanvas.height - padding - ((lat - minLat) / (maxLat - minLat)) * (mapCanvas.height - 2 * padding);
+      }
+
+      // Draw polyline
+      ctx.strokeStyle = '#00796b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      points.forEach((pt, i) => {
+        const x = mapX(pt.lng);
+        const y = mapY(pt.lat);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Draw start and end points
+      ctx.fillStyle = '#004d40';
+      const start = points[0];
+      const end = points[points.length - 1];
+      ctx.beginPath();
+      ctx.arc(mapX(start.lng), mapY(start.lat), 6, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('Start', mapX(start.lng) + 8, mapY(start.lat) + 4);
+
+      ctx.beginPath();
+      ctx.arc(mapX(end.lng), mapY(end.lat), 6, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillText('End', mapX(end.lng) + 8, mapY(end.lat) + 4);
+
+      mapLoading.style.display = 'none';
+    }
+
+    // Populate driver info
+    function populateDriver(driver) {
+      driverNameEl.textContent = driver.name || 'Unknown Driver';
+      driverAvatarEl.src = driver.avatar_url || '/static/images/default-avatar.png';
+      driverAvatarEl.alt = `Profile picture of ${driver.name || 'driver'}`;
+      driverRatingEl.textContent = `Rating: ${renderStars(driver.rating || 0)} (${driver.rating?.toFixed(1) || 'N/A'})`;
+      driverContactEl.textContent = driver.contact ? `Contact: ${driver.contact}` : '';
+    }
+
+    // Populate passengers list
+    function populatePassengers(passengers) {
+      passengerListEl.innerHTML = '';
+      if (!passengers || passengers.length === 0) {
+        passengerListEl.innerHTML = '<li style="color:#666;font-style:italic;">No passengers yet.</li>';
+        passengerCountEl.textContent = '0';
+        return;
+      }
+      passengerCountEl.textContent = passengers.length.toString();
+      passengers.forEach(p => {
+        const li = document.createElement('li');
+        li.textContent = p.name || 'Unnamed passenger';
+        li.title = p.email || '';
+        li.style.padding = '0.25rem 0';
+        passengerListEl.appendChild(li);
+      });
+    }
+
+    // Populate reviews list
+    function populateReviews(reviews) {
+      reviewsLoading.style.display = 'none';
+      reviewsList.style.display = 'block';
+      reviewsList.innerHTML = '';
+      if (!reviews || reviews.length === 0) {
+        reviewsList.innerHTML = '<li style="color:#666;font-style:italic;">No reviews yet.</li>';
+        return;
+      }
+      reviews.forEach(r => {
+        const li = document.createElement('li');
+        li.style.borderBottom = '1px solid #ddd';
+        li.style.padding = '0.5rem 0';
+
+        const header = document.createElement('div');
+        header.style.display = 'flex';
+        header.style.justifyContent = 'space-between';
+        header.style.alignItems = 'center';
+
+        const author = document.createElement('strong');
+        author.textContent = r.author_name || 'Anonymous';
+        header.appendChild(author);
+
+        const rating = document.createElement('span');
+        rating.textContent = renderStars(r.rating || 0);
+        rating.setAttribute('aria-label', `Rating: ${r.rating || 0} out of 5`);
+        rating.style.color = '#00796b';
+        header.appendChild(rating);
+
+        li.appendChild(header);
+
+        const comment = document.createElement('p');
+        comment.textContent = r.comment || '';
+        comment.style.margin = '0.25rem 0 0 0';
+        li.appendChild(comment);
+
+        reviewsList.appendChild(li);
+      });
+    }
+
+    // Handle join ride form submission
+    async function handleJoinSubmit(event) {
+      event.preventDefault();
+      joinStatusEl.textContent = '';
+      joinButton.disabled = true;
+      joinButton.textContent = 'Sending...';
+
+      const message = joinMessageInput.value.trim();
+
+      try {
+        const response = await fetch(`/api/rides/${rideId}/join`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({ message }),
+          credentials: 'include',
+        });
+
+        if (response.status === 401) {
+          joinStatusEl.textContent = 'You must be logged in to join this ride.';
+          joinButton.disabled = false;
+          joinButton.textContent = 'Request to Join';
+          return;
+        }
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          joinStatusEl.textContent = errorData.error || 'Failed to send join request.';
+          joinButton.disabled = false;
+          joinButton.textContent = 'Request to Join';
+          return;
+        }
+
+        joinStatusEl.style.color = '#2e7d32';
+        joinStatusEl.textContent = 'Join request sent successfully!';
+        joinButton.textContent = 'Request Sent';
+        joinButton.disabled = true;
+        joinMessageInput.disabled = true;
+      } catch (error) {
+        console.error(error);
+        joinStatusEl.textContent = 'Network error. Please try again.';
+        joinButton.disabled = false;
+        joinButton.textContent = 'Request to Join';
+      }
+    }
+
+    // Initialize page with ride data
+    async function init() {
+      const ride = await fetchRideDetails();
+      if (!ride) return;
+
+      originEl.textContent = ride.origin || 'Unknown';
+      destinationEl.textContent = ride.destination || 'Unknown';
+      dateTimeEl.textContent = ride.datetime ? formatDateTime(ride.datetime) : 'Date/time not available';
+
+      populateDriver(ride.driver || {});
+      populatePassengers(ride.passengers || []);
+
+      if (ride.route && ride.route.overview_polyline) {
+        renderRoutePolyline(ride.route.overview_polyline);
+      } else {
+        mapLoading.textContent = 'Route map not available.';
+      }
+
+      const reviews = await fetchReviews();
+      populateReviews(reviews);
+    }
+
+    joinForm.addEventListener('submit', handleJoinSubmit);
+
+    // Kick off initialization
+    init();
+
+  })();
+</script>

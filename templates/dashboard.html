@@ -1,0 +1,305 @@
+<header role="banner" aria-label="User Dashboard Header" style="background-color:#004d40; color:#fff; padding:1rem 2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+  <h1 style="font-size:1.5rem; margin:0;">Carpool Dashboard</h1>
+  <nav aria-label="Primary navigation" style="display:flex; gap:1rem; flex-wrap:wrap;">
+    <a href="/rides" style="color:#a7ffeb; text-decoration:none; font-weight:600;">Rides</a>
+    <a href="/messages" style="color:#a7ffeb; text-decoration:none; font-weight:600;">Messages</a>
+    <a href="/notifications" style="color:#a7ffeb; text-decoration:none; font-weight:600;">Notifications</a>
+    <a href="/profile" style="color:#a7ffeb; text-decoration:none; font-weight:600;">Profile</a>
+    <button id="logoutBtn" aria-label="Logout" style="background:#00796b; border:none; color:#fff; padding:0.5rem 1rem; border-radius:4px; cursor:pointer;">Logout</button>
+  </nav>
+</header>
+
+<main role="main" style="padding:1rem 2rem; max-width:1200px; margin:auto; font-family:Arial, sans-serif; color:#263238;">
+  <section aria-labelledby="upcoming-rides-title" style="margin-bottom:2rem;">
+    <h2 id="upcoming-rides-title" style="border-bottom:2px solid #004d40; padding-bottom:0.5rem; margin-bottom:1rem;">Upcoming Rides</h2>
+    <div id="ridesContainer" role="list" aria-live="polite" aria-relevant="additions" style="display:flex; flex-direction:column; gap:1rem;">
+      <p id="ridesLoading" style="color:#00796b;">Loading your upcoming rides...</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="messages-title" style="margin-bottom:2rem;">
+    <h2 id="messages-title" style="border-bottom:2px solid #004d40; padding-bottom:0.5rem; margin-bottom:1rem;">Messages</h2>
+    <div id="messagesContainer" role="list" aria-live="polite" aria-relevant="additions" style="max-height:300px; overflow-y:auto; border:1px solid #b0bec5; border-radius:4px; padding:0.5rem; background:#eceff1;">
+      <p id="messagesLoading" style="color:#00796b;">Loading your messages...</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="notifications-title" style="margin-bottom:2rem;">
+    <h2 id="notifications-title" style="border-bottom:2px solid #004d40; padding-bottom:0.5rem; margin-bottom:1rem;">Notifications</h2>
+    <div id="notificationsContainer" role="list" aria-live="polite" aria-relevant="additions" style="max-height:250px; overflow-y:auto; border:1px solid #b0bec5; border-radius:4px; padding:0.5rem; background:#f1f8e9;">
+      <p id="notificationsLoading" style="color:#689f38;">Loading your notifications...</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="quick-actions-title" style="margin-bottom:2rem;">
+    <h2 id="quick-actions-title" style="border-bottom:2px solid #004d40; padding-bottom:0.5rem; margin-bottom:1rem;">Quick Actions</h2>
+    <div role="group" aria-label="Quick actions" style="display:flex; gap:1rem; flex-wrap:wrap;">
+      <button id="createRideBtn" type="button" style="background:#00796b; color:#fff; border:none; padding:0.75rem 1.5rem; border-radius:4px; cursor:pointer; font-weight:600;">Create Ride</button>
+      <button id="searchRidesBtn" type="button" style="background:#004d40; color:#a7ffeb; border:none; padding:0.75rem 1.5rem; border-radius:4px; cursor:pointer; font-weight:600;">Search Rides</button>
+      <button id="emergencyBtn" type="button" aria-describedby="emergencyDesc" style="background:#d32f2f; color:#fff; border:none; padding:0.75rem 1.5rem; border-radius:4px; cursor:pointer; font-weight:700;">SOS Alert</button>
+      <span id="emergencyDesc" class="sr-only">Triggers an emergency SOS alert to your emergency contacts and authorities</span>
+    </div>
+  </section>
+</main>
+
+<footer role="contentinfo" style="background:#004d40; color:#a7ffeb; text-align:center; padding:1rem 2rem; font-size:0.875rem;">
+  &copy; 2024 Carpool App. All rights reserved.
+</footer>
+
+<style>
+  /* Screen reader only */
+  .sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0,0,0,0) !important;
+    border: 0 !important;
+  }
+
+  /* Scrollbar styling for messages and notifications */
+  #messagesContainer::-webkit-scrollbar,
+  #notificationsContainer::-webkit-scrollbar {
+    width: 8px;
+  }
+  #messagesContainer::-webkit-scrollbar-thumb,
+  #notificationsContainer::-webkit-scrollbar-thumb {
+    background-color: #00796b;
+    border-radius: 4px;
+  }
+  #messagesContainer::-webkit-scrollbar-track,
+  #notificationsContainer::-webkit-scrollbar-track {
+    background: #cfd8dc;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 600px) {
+    header nav {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    main {
+      padding: 1rem;
+    }
+    section {
+      margin-bottom: 1.5rem;
+    }
+    #ridesContainer, #messagesContainer, #notificationsContainer {
+      max-height: 200px;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    // Simulated API endpoints for demonstration
+    const API = {
+      fetchUpcomingRides: () => new Promise(resolve => {
+        setTimeout(() => {
+          resolve([
+            { id: 'ride1', origin: 'Downtown', destination: 'Airport', date: '2024-07-01', time: '08:30 AM', driver: 'Alice' },
+            { id: 'ride2', origin: 'University', destination: 'Mall', date: '2024-07-02', time: '05:00 PM', driver: 'Bob' }
+          ]);
+        }, 800);
+      }),
+      fetchMessages: () => new Promise(resolve => {
+        setTimeout(() => {
+          resolve([
+            { id: 'msg1', sender: 'Alice', content: 'Are you still joining the ride tomorrow?', timestamp: '2024-06-28T14:15:00Z', read: false },
+            { id: 'msg2', sender: 'Bob', content: 'Thanks for the ride last week!', timestamp: '2024-06-27T09:30:00Z', read: true }
+          ]);
+        }, 1000);
+      }),
+      fetchNotifications: () => new Promise(resolve => {
+        setTimeout(() => {
+          resolve([
+            { id: 'notif1', type: 'reminder', message: 'Your ride to Airport is tomorrow at 8:30 AM.', timestamp: '2024-06-28T10:00:00Z', read: false },
+            { id: 'notif2', type: 'system', message: 'New safety features have been added to your profile.', timestamp: '2024-06-26T12:00:00Z', read: true }
+          ]);
+        }, 900);
+      }),
+      triggerSOSAlert: () => new Promise((resolve, reject) => {
+        setTimeout(() => {
+          // Simulate success 90% of the time
+          Math.random() < 0.9 ? resolve('SOS alert sent successfully.') : reject(new Error('Failed to send SOS alert.'));
+        }, 1200);
+      }),
+      logoutUser: () => new Promise(resolve => {
+        setTimeout(() => resolve('Logged out'), 500);
+      })
+    };
+
+    // Utility: Format date/time for display
+    function formatDateTime(dateStr, timeStr) {
+      try {
+        const date = new Date(dateStr + 'T' + (timeStr || '00:00'));
+        return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) + ' at ' + (timeStr || '');
+      } catch {
+        return dateStr + ' ' + (timeStr || '');
+      }
+    }
+
+    // Utility: Format ISO timestamp to relative time
+    function timeAgo(isoString) {
+      try {
+        const now = new Date();
+        const past = new Date(isoString);
+        const diffMs = now - past;
+        const diffMins = Math.floor(diffMs / 60000);
+        if (diffMins < 1) return 'just now';
+        if (diffMins < 60) return diffMins + ' min' + (diffMins > 1 ? 's' : '') + ' ago';
+        const diffHrs = Math.floor(diffMins / 60);
+        if (diffHrs < 24) return diffHrs + ' hr' + (diffHrs > 1 ? 's' : '') + ' ago';
+        const diffDays = Math.floor(diffHrs / 24);
+        return diffDays + ' day' + (diffDays > 1 ? 's' : '') + ' ago';
+      } catch {
+        return '';
+      }
+    }
+
+    // Render upcoming rides
+    async function loadUpcomingRides() {
+      const container = document.getElementById('ridesContainer');
+      const loading = document.getElementById('ridesLoading');
+      try {
+        const rides = await API.fetchUpcomingRides();
+        loading.remove();
+        if (!rides.length) {
+          container.innerHTML = '<p>No upcoming rides scheduled.</p>';
+          return;
+        }
+        rides.forEach(ride => {
+          const rideEl = document.createElement('article');
+          rideEl.setAttribute('role', 'listitem');
+          rideEl.tabIndex = 0;
+          rideEl.style.border = '1px solid #004d40';
+          rideEl.style.borderRadius = '6px';
+          rideEl.style.padding = '1rem';
+          rideEl.style.backgroundColor = '#e0f2f1';
+          rideEl.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+          rideEl.innerHTML = `
+            <h3 style="margin-top:0; margin-bottom:0.5rem;">${ride.origin} → ${ride.destination}</h3>
+            <p style="margin:0.25rem 0;">Date & Time: <time datetime="${ride.date}T${ride.time}">${formatDateTime(ride.date, ride.time)}</time></p>
+            <p style="margin:0.25rem 0;">Driver: ${ride.driver}</p>
+            <button type="button" aria-label="View details for ride from ${ride.origin} to ${ride.destination}" style="margin-top:0.5rem; background:#00796b; color:#fff; border:none; padding:0.5rem 1rem; border-radius:4px; cursor:pointer;">View Details</button>
+          `;
+          container.appendChild(rideEl);
+        });
+      } catch (error) {
+        loading.textContent = 'Failed to load upcoming rides. Please try again later.';
+        loading.style.color = '#d32f2f';
+        console.error('Error loading rides:', error);
+      }
+    }
+
+    // Render messages
+    async function loadMessages() {
+      const container = document.getElementById('messagesContainer');
+      const loading = document.getElementById('messagesLoading');
+      try {
+        const messages = await API.fetchMessages();
+        loading.remove();
+        if (!messages.length) {
+          container.innerHTML = '<p>No messages to display.</p>';
+          return;
+        }
+        messages.forEach(msg => {
+          const msgEl = document.createElement('article');
+          msgEl.setAttribute('role', 'listitem');
+          msgEl.tabIndex = 0;
+          msgEl.style.borderBottom = '1px solid #b0bec5';
+          msgEl.style.padding = '0.5rem 0';
+          msgEl.style.backgroundColor = msg.read ? 'transparent' : '#c8e6c9';
+          msgEl.innerHTML = `
+            <p style="margin:0; font-weight:600;">From: ${msg.sender}</p>
+            <p style="margin:0.25rem 0;">${msg.content}</p>
+            <time datetime="${msg.timestamp}" style="font-size:0.75rem; color:#455a64;">${timeAgo(msg.timestamp)}</time>
+          `;
+          container.appendChild(msgEl);
+        });
+      } catch (error) {
+        loading.textContent = 'Failed to load messages. Please try again later.';
+        loading.style.color = '#d32f2f';
+        console.error('Error loading messages:', error);
+      }
+    }
+
+    // Render notifications
+    async function loadNotifications() {
+      const container = document.getElementById('notificationsContainer');
+      const loading = document.getElementById('notificationsLoading');
+      try {
+        const notifications = await API.fetchNotifications();
+        loading.remove();
+        if (!notifications.length) {
+          container.innerHTML = '<p>No notifications at this time.</p>';
+          return;
+        }
+        notifications.forEach(notif => {
+          const notifEl = document.createElement('article');
+          notifEl.setAttribute('role', 'listitem');
+          notifEl.tabIndex = 0;
+          notifEl.style.borderBottom = '1px solid #c5e1a5';
+          notifEl.style.padding = '0.5rem 0';
+          notifEl.style.backgroundColor = notif.read ? 'transparent' : '#dcedc8';
+          notifEl.innerHTML = `
+            <p style="margin:0;">${notif.message}</p>
+            <time datetime="${notif.timestamp}" style="font-size:0.75rem; color:#33691e;">${timeAgo(notif.timestamp)}</time>
+          `;
+          container.appendChild(notifEl);
+        });
+      } catch (error) {
+        loading.textContent = 'Failed to load notifications. Please try again later.';
+        loading.style.color = '#d32f2f';
+        console.error('Error loading notifications:', error);
+      }
+    }
+
+    // Event handlers for quick actions
+    function setupQuickActions() {
+      document.getElementById('createRideBtn').addEventListener('click', () => {
+        window.location.href = '/rides/create';
+      });
+      document.getElementById('searchRidesBtn').addEventListener('click', () => {
+        window.location.href = '/rides/search';
+      });
+      document.getElementById('emergencyBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('emergencyBtn');
+        btn.disabled = true;
+        btn.textContent = 'Sending SOS...';
+        try {
+          const result = await API.triggerSOSAlert();
+          alert(result);
+        } catch (error) {
+          alert('Error sending SOS alert. Please try again.');
+          console.error('SOS alert error:', error);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'SOS Alert';
+        }
+      });
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        try {
+          await API.logoutUser();
+          window.location.href = '/login';
+        } catch (error) {
+          alert('Logout failed. Please try again.');
+          console.error('Logout error:', error);
+        }
+      });
+    }
+
+    // Initialize dashboard
+    function initDashboard() {
+      loadUpcomingRides();
+      loadMessages();
+      loadNotifications();
+      setupQuickActions();
+    }
+
+    // Run initialization after DOM content loaded
+    document.addEventListener('DOMContentLoaded', initDashboard);
+  })();
+</script>

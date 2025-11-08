@@ -1,0 +1,877 @@
+<header>
+  <h1>Admin Dashboard</h1>
+  <nav aria-label="Primary admin navigation">
+    <ul>
+      <li><button id="tab-metrics" aria-selected="true" role="tab" aria-controls="panel-metrics">Platform Metrics</button></li>
+      <li><button id="tab-users" aria-selected="false" role="tab" aria-controls="panel-users">User Management</button></li>
+      <li><button id="tab-rides" aria-selected="false" role="tab" aria-controls="panel-rides">Ride Oversight</button></li>
+      <li><button id="tab-reports" aria-selected="false" role="tab" aria-controls="panel-reports">Reports & Disputes</button></li>
+      <li><button id="tab-feedback" aria-selected="false" role="tab" aria-controls="panel-feedback">Feedback</button></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section id="panel-metrics" role="tabpanel" aria-labelledby="tab-metrics">
+    <h2>Platform Metrics</h2>
+    <div id="metrics-loading" aria-live="polite">Loading metrics...</div>
+    <div id="metrics-content" hidden>
+      <dl>
+        <dt>Total Users</dt><dd id="metric-total-users">-</dd>
+        <dt>Active Rides Today</dt><dd id="metric-active-rides">-</dd>
+        <dt>Completed Rides (30d)</dt><dd id="metric-completed-rides">-</dd>
+        <dt>Pending Reports</dt><dd id="metric-pending-reports">-</dd>
+        <dt>Open Disputes</dt><dd id="metric-open-disputes">-</dd>
+        <dt>Payments Processed (30d)</dt><dd id="metric-payments-processed">-</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="panel-users" role="tabpanel" aria-labelledby="tab-users" hidden>
+    <h2>User Management</h2>
+    <div id="users-loading" aria-live="polite">Loading users...</div>
+    <div id="users-content" hidden>
+      <input type="search" id="user-search" aria-label="Search users by name or email" placeholder="Search users..." />
+      <table id="users-table" aria-describedby="user-search">
+        <thead>
+          <tr>
+            <th scope="col">User ID</th>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- User rows inserted dynamically -->
+        </tbody>
+      </table>
+      <div id="users-pagination" aria-label="User list pagination" role="navigation">
+        <button id="users-prev" disabled aria-disabled="true">Previous</button>
+        <span id="users-page-info">Page 1</span>
+        <button id="users-next" disabled aria-disabled="true">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-rides" role="tabpanel" aria-labelledby="tab-rides" hidden>
+    <h2>Ride Oversight</h2>
+    <div id="rides-loading" aria-live="polite">Loading rides...</div>
+    <div id="rides-content" hidden>
+      <input type="search" id="ride-search" aria-label="Search rides by origin, destination, or driver" placeholder="Search rides..." />
+      <table id="rides-table" aria-describedby="ride-search">
+        <thead>
+          <tr>
+            <th scope="col">Ride ID</th>
+            <th scope="col">Driver</th>
+            <th scope="col">Origin</th>
+            <th scope="col">Destination</th>
+            <th scope="col">Date & Time</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Ride rows inserted dynamically -->
+        </tbody>
+      </table>
+      <div id="rides-pagination" aria-label="Ride list pagination" role="navigation">
+        <button id="rides-prev" disabled aria-disabled="true">Previous</button>
+        <span id="rides-page-info">Page 1</span>
+        <button id="rides-next" disabled aria-disabled="true">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" hidden>
+    <h2>Reports & Disputes</h2>
+    <div id="reports-loading" aria-live="polite">Loading reports and disputes...</div>
+    <div id="reports-content" hidden>
+      <input type="search" id="report-search" aria-label="Search reports and disputes" placeholder="Search reports..." />
+      <table id="reports-table" aria-describedby="report-search">
+        <thead>
+          <tr>
+            <th scope="col">Report ID</th>
+            <th scope="col">Type</th>
+            <th scope="col">Reported By</th>
+            <th scope="col">Subject</th>
+            <th scope="col">Status</th>
+            <th scope="col">Date</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Report rows inserted dynamically -->
+        </tbody>
+      </table>
+      <div id="reports-pagination" aria-label="Reports list pagination" role="navigation">
+        <button id="reports-prev" disabled aria-disabled="true">Previous</button>
+        <span id="reports-page-info">Page 1</span>
+        <button id="reports-next" disabled aria-disabled="true">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" hidden>
+    <h2>User Feedback</h2>
+    <div id="feedback-loading" aria-live="polite">Loading feedback...</div>
+    <div id="feedback-content" hidden>
+      <input type="search" id="feedback-search" aria-label="Search feedback" placeholder="Search feedback..." />
+      <ul id="feedback-list" aria-describedby="feedback-search" role="list">
+        <!-- Feedback items inserted dynamically -->
+      </ul>
+      <div id="feedback-pagination" aria-label="Feedback list pagination" role="navigation">
+        <button id="feedback-prev" disabled aria-disabled="true">Previous</button>
+        <span id="feedback-page-info">Page 1</span>
+        <button id="feedback-next" disabled aria-disabled="true">Next</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<style>
+  :root {
+    --color-primary: #005a9c;
+    --color-primary-light: #007acc;
+    --color-primary-dark: #003f6b;
+    --color-error: #d93025;
+    --color-success: #188038;
+    --color-bg: #f9f9f9;
+    --color-text: #222;
+    --color-muted: #666;
+    --font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    --border-radius: 4px;
+    --spacing: 1rem;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-family);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.5;
+  }
+
+  header {
+    background-color: var(--color-primary);
+    color: white;
+    padding: var(--spacing);
+  }
+
+  header h1 {
+    margin: 0 0 var(--spacing) 0;
+    font-weight: 700;
+  }
+
+  nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: var(--spacing);
+  }
+
+  nav button {
+    background: none;
+    border: none;
+    color: white;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: border-color 0.3s ease;
+  }
+
+  nav button[aria-selected="true"] {
+    border-bottom-color: white;
+    font-weight: 700;
+  }
+
+  nav button:focus {
+    outline: 3px solid var(--color-primary-light);
+    outline-offset: 2px;
+  }
+
+  main {
+    padding: var(--spacing);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  section {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: var(--spacing);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    margin-bottom: var(--spacing);
+  }
+
+  h2 {
+    margin-top: 0;
+    font-weight: 700;
+    border-bottom: 2px solid var(--color-primary-light);
+    padding-bottom: 0.25rem;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.5rem 1.5rem;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0 0 0.5rem 0;
+  }
+
+  input[type="search"] {
+    width: 100%;
+    max-width: 400px;
+    padding: 0.5rem;
+    margin-bottom: var(--spacing);
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+  }
+
+  input[type="search"]:focus {
+    border-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 3px var(--color-primary-light);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: var(--spacing);
+  }
+
+  th, td {
+    text-align: left;
+    padding: 0.5rem;
+    border-bottom: 1px solid #ddd;
+  }
+
+  th {
+    background-color: #f0f0f0;
+    font-weight: 600;
+  }
+
+  tbody tr:hover {
+    background-color: #f9f9f9;
+  }
+
+  button.action-btn {
+    background-color: var(--color-primary);
+    color: white;
+    border: none;
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-right: 0.3rem;
+    transition: background-color 0.3s ease;
+  }
+
+  button.action-btn:hover,
+  button.action-btn:focus {
+    background-color: var(--color-primary-dark);
+    outline: none;
+  }
+
+  button.action-btn[disabled],
+  button.action-btn[aria-disabled="true"] {
+    background-color: #ccc;
+    cursor: not-allowed;
+  }
+
+  #users-pagination,
+  #rides-pagination,
+  #reports-pagination,
+  #feedback-pagination {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  #users-pagination button,
+  #rides-pagination button,
+  #reports-pagination button,
+  #feedback-pagination button {
+    background-color: var(--color-primary);
+    color: white;
+    border: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.3s ease;
+  }
+
+  #users-pagination button[disabled],
+  #rides-pagination button[disabled],
+  #reports-pagination button[disabled],
+  #feedback-pagination button[disabled] {
+    background-color: #ccc;
+    cursor: not-allowed;
+  }
+
+  #users-pagination button:hover:not([disabled]),
+  #rides-pagination button:hover:not([disabled]),
+  #reports-pagination button:hover:not([disabled]),
+  #feedback-pagination button:hover:not([disabled]) {
+    background-color: var(--color-primary-dark);
+  }
+
+  #feedback-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  #feedback-list li {
+    border-bottom: 1px solid #ddd;
+    padding: 0.5rem 0;
+  }
+
+  #feedback-list li:last-child {
+    border-bottom: none;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--border-radius);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: white;
+  }
+
+  .status-open {
+    background-color: var(--color-error);
+  }
+
+  .status-closed {
+    background-color: var(--color-success);
+  }
+
+  .status-pending {
+    background-color: #f0ad4e;
+  }
+</style>
+
+<script>
+  (() => {
+    // Tab navigation logic
+    const tabs = document.querySelectorAll('nav button[role="tab"]');
+    const panels = document.querySelectorAll('main section[role="tabpanel"]');
+
+    function activateTab(tab) {
+      tabs.forEach(t => {
+        const selected = t === tab;
+        t.setAttribute('aria-selected', selected);
+        t.tabIndex = selected ? 0 : -1;
+      });
+      panels.forEach(panel => {
+        panel.hidden = panel.id !== tab.getAttribute('aria-controls');
+      });
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        activateTab(tab);
+      });
+      tab.addEventListener('keydown', e => {
+        let index = Array.from(tabs).indexOf(document.activeElement);
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          const nextIndex = (index + 1) % tabs.length;
+          tabs[nextIndex].focus();
+          activateTab(tabs[nextIndex]);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const prevIndex = (index - 1 + tabs.length) % tabs.length;
+          tabs[prevIndex].focus();
+          activateTab(tabs[prevIndex]);
+        }
+      });
+    });
+
+    // Initial tab activation
+    activateTab(tabs[0]);
+
+    // Utility: Fetch JSON with error handling
+    async function fetchJSON(url) {
+      try {
+        const resp = await fetch(url, { credentials: 'include' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return await resp.json();
+      } catch (err) {
+        console.error(`Failed to fetch ${url}:`, err);
+        return null;
+      }
+    }
+
+    // Platform Metrics
+    async function loadMetrics() {
+      const loadingEl = document.getElementById('metrics-loading');
+      const contentEl = document.getElementById('metrics-content');
+      const data = await fetchJSON('/api/admin/metrics');
+      if (data) {
+        document.getElementById('metric-total-users').textContent = data.total_users.toLocaleString();
+        document.getElementById('metric-active-rides').textContent = data.active_rides_today.toLocaleString();
+        document.getElementById('metric-completed-rides').textContent = data.completed_rides_30d.toLocaleString();
+        document.getElementById('metric-pending-reports').textContent = data.pending_reports.toLocaleString();
+        document.getElementById('metric-open-disputes').textContent = data.open_disputes.toLocaleString();
+        document.getElementById('metric-payments-processed').textContent = `$${data.payments_processed_30d.toFixed(2)}`;
+        loadingEl.hidden = true;
+        contentEl.hidden = false;
+      } else {
+        loadingEl.textContent = 'Failed to load metrics.';
+      }
+    }
+
+    // Pagination helper
+    function createPaginationControls(prevBtn, nextBtn, pageInfo, onPageChange) {
+      let currentPage = 1;
+      let totalPages = 1;
+
+      function updateControls() {
+        prevBtn.disabled = currentPage <= 1;
+        nextBtn.disabled = currentPage >= totalPages;
+        prevBtn.setAttribute('aria-disabled', prevBtn.disabled);
+        nextBtn.setAttribute('aria-disabled', nextBtn.disabled);
+        pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+      }
+
+      prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+          currentPage--;
+          onPageChange(currentPage);
+          updateControls();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (currentPage < totalPages) {
+          currentPage++;
+          onPageChange(currentPage);
+          updateControls();
+        }
+      });
+
+      return {
+        setTotalPages: (tp) => {
+          totalPages = tp;
+          if (currentPage > totalPages) currentPage = totalPages;
+          if (totalPages === 0) currentPage = 0;
+          updateControls();
+        },
+        reset: () => {
+          currentPage = 1;
+          updateControls();
+        }
+      };
+    }
+
+    // User Management
+    (function userManagement() {
+      const loadingEl = document.getElementById('users-loading');
+      const contentEl = document.getElementById('users-content');
+      const tbody = document.querySelector('#users-table tbody');
+      const searchInput = document.getElementById('user-search');
+      const prevBtn = document.getElementById('users-prev');
+      const nextBtn = document.getElementById('users-next');
+      const pageInfo = document.getElementById('users-page-info');
+
+      let pagination;
+
+      async function fetchUsers(page = 1, query = '') {
+        loadingEl.hidden = false;
+        contentEl.hidden = true;
+        const url = new URL('/api/admin/users', window.location.origin);
+        url.searchParams.set('page', page);
+        if (query) url.searchParams.set('search', query);
+        const data = await fetchJSON(url);
+        if (data) {
+          renderUsers(data.users);
+          pagination.setTotalPages(data.total_pages);
+          loadingEl.hidden = true;
+          contentEl.hidden = false;
+        } else {
+          loadingEl.textContent = 'Failed to load users.';
+        }
+      }
+
+      function renderUsers(users) {
+        tbody.innerHTML = '';
+        if (users.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 6;
+          td.textContent = 'No users found.';
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+        users.forEach(user => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${user.id}</td>
+            <td>${user.name}</td>
+            <td><a href="mailto:${user.email}">${user.email}</a></td>
+            <td>${user.role}</td>
+            <td>${user.status}</td>
+            <td>
+              <button class="action-btn" data-user-id="${user.id}" data-action="edit" aria-label="Edit user ${user.name}">Edit</button>
+              <button class="action-btn" data-user-id="${user.id}" data-action="disable" aria-label="Disable user ${user.name}">Disable</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function onPageChange(page) {
+        fetchUsers(page, searchInput.value.trim());
+      }
+
+      pagination = createPaginationControls(prevBtn, nextBtn, pageInfo, onPageChange);
+
+      searchInput.addEventListener('input', () => {
+        pagination.reset();
+        fetchUsers(1, searchInput.value.trim());
+      });
+
+      tbody.addEventListener('click', async (e) => {
+        if (e.target.matches('button.action-btn')) {
+          const btn = e.target;
+          const userId = btn.getAttribute('data-user-id');
+          const action = btn.getAttribute('data-action');
+          btn.disabled = true;
+          try {
+            if (action === 'edit') {
+              alert(`Edit user functionality not implemented. User ID: ${userId}`);
+            } else if (action === 'disable') {
+              const confirmed = confirm('Are you sure you want to disable this user?');
+              if (!confirmed) return;
+              const resp = await fetch(`/api/admin/users/${userId}/disable`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' }
+              });
+              if (resp.ok) {
+                alert('User disabled successfully.');
+                fetchUsers(pagination.currentPage || 1, searchInput.value.trim());
+              } else {
+                alert('Failed to disable user.');
+              }
+            }
+          } catch (err) {
+            alert('An error occurred. Please try again.');
+            console.error(err);
+          } finally {
+            btn.disabled = false;
+          }
+        }
+      });
+
+      fetchUsers();
+    })();
+
+    // Ride Oversight
+    (function rideOversight() {
+      const loadingEl = document.getElementById('rides-loading');
+      const contentEl = document.getElementById('rides-content');
+      const tbody = document.querySelector('#rides-table tbody');
+      const searchInput = document.getElementById('ride-search');
+      const prevBtn = document.getElementById('rides-prev');
+      const nextBtn = document.getElementById('rides-next');
+      const pageInfo = document.getElementById('rides-page-info');
+
+      let pagination;
+
+      async function fetchRides(page = 1, query = '') {
+        loadingEl.hidden = false;
+        contentEl.hidden = true;
+        const url = new URL('/api/admin/rides', window.location.origin);
+        url.searchParams.set('page', page);
+        if (query) url.searchParams.set('search', query);
+        const data = await fetchJSON(url);
+        if (data) {
+          renderRides(data.rides);
+          pagination.setTotalPages(data.total_pages);
+          loadingEl.hidden = true;
+          contentEl.hidden = false;
+        } else {
+          loadingEl.textContent = 'Failed to load rides.';
+        }
+      }
+
+      function renderRides(rides) {
+        tbody.innerHTML = '';
+        if (rides.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 7;
+          td.textContent = 'No rides found.';
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+        rides.forEach(ride => {
+          const dateTime = new Date(ride.datetime);
+          const formattedDate = dateTime.toLocaleDateString();
+          const formattedTime = dateTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${ride.id}</td>
+            <td>${ride.driver_name}</td>
+            <td>${ride.origin}</td>
+            <td>${ride.destination}</td>
+            <td>${formattedDate} ${formattedTime}</td>
+            <td>${ride.status}</td>
+            <td>
+              <button class="action-btn" data-ride-id="${ride.id}" data-action="view" aria-label="View ride ${ride.id} details">View</button>
+              <button class="action-btn" data-ride-id="${ride.id}" data-action="cancel" aria-label="Cancel ride ${ride.id}">Cancel</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function onPageChange(page) {
+        fetchRides(page, searchInput.value.trim());
+      }
+
+      pagination = createPaginationControls(prevBtn, nextBtn, pageInfo, onPageChange);
+
+      searchInput.addEventListener('input', () => {
+        pagination.reset();
+        fetchRides(1, searchInput.value.trim());
+      });
+
+      tbody.addEventListener('click', async (e) => {
+        if (e.target.matches('button.action-btn')) {
+          const btn = e.target;
+          const rideId = btn.getAttribute('data-ride-id');
+          const action = btn.getAttribute('data-action');
+          btn.disabled = true;
+          try {
+            if (action === 'view') {
+              alert(`View ride details functionality not implemented. Ride ID: ${rideId}`);
+            } else if (action === 'cancel') {
+              const confirmed = confirm('Are you sure you want to cancel this ride?');
+              if (!confirmed) return;
+              const resp = await fetch(`/api/admin/rides/${rideId}/cancel`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' }
+              });
+              if (resp.ok) {
+                alert('Ride cancelled successfully.');
+                fetchRides(pagination.currentPage || 1, searchInput.value.trim());
+              } else {
+                alert('Failed to cancel ride.');
+              }
+            }
+          } catch (err) {
+            alert('An error occurred. Please try again.');
+            console.error(err);
+          } finally {
+            btn.disabled = false;
+          }
+        }
+      });
+
+      fetchRides();
+    })();
+
+    // Reports & Disputes
+    (function reportsDisputes() {
+      const loadingEl = document.getElementById('reports-loading');
+      const contentEl = document.getElementById('reports-content');
+      const tbody = document.querySelector('#reports-table tbody');
+      const searchInput = document.getElementById('report-search');
+      const prevBtn = document.getElementById('reports-prev');
+      const nextBtn = document.getElementById('reports-next');
+      const pageInfo = document.getElementById('reports-page-info');
+
+      let pagination;
+
+      async function fetchReports(page = 1, query = '') {
+        loadingEl.hidden = false;
+        contentEl.hidden = true;
+        const url = new URL('/api/admin/reports', window.location.origin);
+        url.searchParams.set('page', page);
+        if (query) url.searchParams.set('search', query);
+        const data = await fetchJSON(url);
+        if (data) {
+          renderReports(data.reports);
+          pagination.setTotalPages(data.total_pages);
+          loadingEl.hidden = true;
+          contentEl.hidden = false;
+        } else {
+          loadingEl.textContent = 'Failed to load reports.';
+        }
+      }
+
+      function renderReports(reports) {
+        tbody.innerHTML = '';
+        if (reports.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 7;
+          td.textContent = 'No reports found.';
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+        reports.forEach(report => {
+          const date = new Date(report.date);
+          const formattedDate = date.toLocaleDateString();
+          const statusClass = report.status.toLowerCase() === 'open' ? 'status-open' : (report.status.toLowerCase() === 'closed' ? 'status-closed' : 'status-pending');
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${report.id}</td>
+            <td>${report.type}</td>
+            <td>${report.reported_by_name}</td>
+            <td>${report.subject}</td>
+            <td><span class="status-badge ${statusClass}">${report.status}</span></td>
+            <td>${formattedDate}</td>
+            <td>
+              <button class="action-btn" data-report-id="${report.id}" data-action="resolve" aria-label="Resolve report ${report.id}">Resolve</button>
+              <button class="action-btn" data-report-id="${report.id}" data-action="view" aria-label="View report ${report.id} details">View</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function onPageChange(page) {
+        fetchReports(page, searchInput.value.trim());
+      }
+
+      pagination = createPaginationControls(prevBtn, nextBtn, pageInfo, onPageChange);
+
+      searchInput.addEventListener('input', () => {
+        pagination.reset();
+        fetchReports(1, searchInput.value.trim());
+      });
+
+      tbody.addEventListener('click', async (e) => {
+        if (e.target.matches('button.action-btn')) {
+          const btn = e.target;
+          const reportId = btn.getAttribute('data-report-id');
+          const action = btn.getAttribute('data-action');
+          btn.disabled = true;
+          try {
+            if (action === 'resolve') {
+              const confirmed = confirm('Mark this report as resolved?');
+              if (!confirmed) return;
+              const resp = await fetch(`/api/admin/reports/${reportId}/resolve`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' }
+              });
+              if (resp.ok) {
+                alert('Report resolved successfully.');
+                fetchReports(pagination.currentPage || 1, searchInput.value.trim());
+              } else {
+                alert('Failed to resolve report.');
+              }
+            } else if (action === 'view') {
+              alert(`View report details functionality not implemented. Report ID: ${reportId}`);
+            }
+          } catch (err) {
+            alert('An error occurred. Please try again.');
+            console.error(err);
+          } finally {
+            btn.disabled = false;
+          }
+        }
+      });
+
+      fetchReports();
+    })();
+
+    // Feedback
+    (function feedbackManagement() {
+      const loadingEl = document.getElementById('feedback-loading');
+      const contentEl = document.getElementById('feedback-content');
+      const listEl = document.getElementById('feedback-list');
+      const searchInput = document.getElementById('feedback-search');
+      const prevBtn = document.getElementById('feedback-prev');
+      const nextBtn = document.getElementById('feedback-next');
+      const pageInfo = document.getElementById('feedback-page-info');
+
+      let pagination;
+
+      async function fetchFeedback(page = 1, query = '') {
+        loadingEl.hidden = false;
+        contentEl.hidden = true;
+        const url = new URL('/api/admin/feedback', window.location.origin);
+        url.searchParams.set('page', page);
+        if (query) url.searchParams.set('search', query);
+        const data = await fetchJSON(url);
+        if (data) {
+          renderFeedback(data.feedback);
+          pagination.setTotalPages(data.total_pages);
+          loadingEl.hidden = true;
+          contentEl.hidden = false;
+        } else {
+          loadingEl.textContent = 'Failed to load feedback.';
+        }
+      }
+
+      function renderFeedback(feedbacks) {
+        listEl.innerHTML = '';
+        if (feedbacks.length === 0) {
+          const li = document.createElement('li');
+          li.textContent = 'No feedback found.';
+          listEl.appendChild(li);
+          return;
+        }
+        feedbacks.forEach(fb => {
+          const date = new Date(fb.date);
+          const formattedDate = date.toLocaleDateString();
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <strong>${fb.user_name}</strong> (${formattedDate}):<br/>
+            <p>${fb.comment}</p>
+          `;
+          listEl.appendChild(li);
+        });
+      }
+
+      function onPageChange(page) {
+        fetchFeedback(page, searchInput.value.trim());
+      }
+
+      pagination = createPaginationControls(prevBtn, nextBtn, pageInfo, onPageChange);
+
+      searchInput.addEventListener('input', () => {
+        pagination.reset();
+        fetchFeedback(1, searchInput.value.trim());
+      });
+
+      fetchFeedback();
+    })();
+
+    // Accessibility: Focus first tab on load
+    window.addEventListener('load', () => {
+      tabs[0].focus();
+    });
+
+    // Global error handler for fetch failures
+    window.addEventListener('unhandledrejection', event => {
+      console.error('Unhandled promise rejection:', event.reason);
+    });
+
+    // Load initial metrics
+    loadMetrics();
+  })();
+</script>

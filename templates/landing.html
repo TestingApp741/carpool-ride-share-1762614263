@@ -1,0 +1,487 @@
+<header>
+  <nav aria-label="Primary navigation" role="navigation">
+    <div class="nav-container">
+      <a href="/" class="logo" aria-label="Carpool App Home">Carpool</a>
+      <button id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <span class="hamburger"></span>
+      </button>
+      <ul id="nav-menu" class="nav-menu" hidden>
+        <li><a href="#features" tabindex="0">Features</a></li>
+        <li><a href="#how-it-works" tabindex="0">How It Works</a></li>
+        <li><a href="#safety" tabindex="0">Safety</a></li>
+        <li><a href="/register" tabindex="0" class="btn btn-primary">Register</a></li>
+        <li><a href="/login" tabindex="0" class="btn btn-secondary">Login</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" role="region" aria-label="Introduction to Carpool app">
+    <div class="hero-content">
+      <h1>Ride Together, Save Together</h1>
+      <p>Join our community to share rides, reduce commuting costs, and help the environment.</p>
+      <div class="hero-cta">
+        <a href="/register" class="btn btn-primary" role="button">Get Started</a>
+        <a href="/login" class="btn btn-secondary" role="button">Login</a>
+      </div>
+    </div>
+    <div class="hero-image" aria-hidden="true">
+      <svg width="320" height="240" viewBox="0 0 320 240" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of carpooling">
+        <rect width="320" height="240" fill="#E0F7FA"/>
+        <circle cx="80" cy="180" r="20" fill="#0288D1"/>
+        <circle cx="240" cy="180" r="20" fill="#0288D1"/>
+        <rect x="60" y="120" width="200" height="50" rx="15" fill="#03A9F4"/>
+        <rect x="90" y="90" width="140" height="40" rx="10" fill="#81D4FA"/>
+        <path d="M60 120 L40 140 L40 160 L60 160 Z" fill="#0288D1"/>
+        <path d="M260 120 L280 140 L280 160 L260 160 Z" fill="#0288D1"/>
+      </svg>
+    </div>
+  </section>
+
+  <section id="features" class="features" role="region" aria-labelledby="features-title">
+    <h2 id="features-title">Features</h2>
+    <ul class="feature-list">
+      <li>
+        <h3>User Registration & Secure Login</h3>
+        <p>Sign up easily with email or social accounts. Your data is protected with industry-standard security.</p>
+      </li>
+      <li>
+        <h3>Ride Creation & Search</h3>
+        <p>Create rides or find rides filtered by origin, destination, date, and time with real-time matching.</p>
+      </li>
+      <li>
+        <h3>In-App Messaging & Notifications</h3>
+        <p>Communicate with drivers and passengers instantly with notifications and reminders.</p>
+      </li>
+      <li>
+        <h3>GPS Route Optimization & Live Tracking</h3>
+        <p>Get optimized routes and track rides live for a smooth carpool experience.</p>
+      </li>
+      <li>
+        <h3>Secure Payment Processing</h3>
+        <p>Share costs securely with integrated payment gateways and transaction history.</p>
+      </li>
+      <li>
+        <h3>Safety Features</h3>
+        <p>Emergency contacts, SOS alerts, and ride verification ensure your safety on every trip.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="how-it-works" class="how-it-works" role="region" aria-labelledby="how-it-works-title">
+    <h2 id="how-it-works-title">How It Works</h2>
+    <ol class="steps-list">
+      <li>
+        <strong>Register or Login:</strong> Create your profile or access your account securely.
+      </li>
+      <li>
+        <strong>Create or Search Rides:</strong> Post your ride or find rides matching your schedule and route.
+      </li>
+      <li>
+        <strong>Join & Communicate:</strong> Join rides and chat with your carpool group in-app.
+      </li>
+      <li>
+        <strong>Track & Pay:</strong> Use live GPS tracking and share costs with secure payments.
+      </li>
+      <li>
+        <strong>Stay Safe:</strong> Utilize safety features like SOS alerts and emergency contacts.
+      </li>
+    </ol>
+  </section>
+
+  <section id="safety" class="safety" role="region" aria-labelledby="safety-title">
+    <h2 id="safety-title">Your Safety is Our Priority</h2>
+    <p>We integrate multiple layers of safety features to protect you during every ride:</p>
+    <ul>
+      <li>Verified rides and users</li>
+      <li>Emergency SOS alerts with live location sharing</li>
+      <li>Manage emergency contacts easily</li>
+      <li>24/7 monitoring and support</li>
+    </ul>
+  </section>
+</main>
+
+<footer role="contentinfo">
+  <div class="footer-container">
+    <p>&copy; 2024 Carpool App. All rights reserved.</p>
+    <nav aria-label="Footer navigation">
+      <ul class="footer-nav">
+        <li><a href="/privacy" tabindex="0">Privacy Policy</a></li>
+        <li><a href="/terms" tabindex="0">Terms of Service</a></li>
+        <li><a href="/contact" tabindex="0">Contact Us</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  :root {
+    --primary-color: #0288D1;
+    --primary-dark: #01579B;
+    --secondary-color: #81D4FA;
+    --background-light: #E0F7FA;
+    --text-color: #212121;
+    --text-light: #FFFFFF;
+    --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+      Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+    --border-radius: 6px;
+    --transition-speed: 0.3s;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-family);
+    background-color: #fafafa;
+    color: var(--text-color);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  a {
+    color: var(--primary-color);
+    text-decoration: none;
+  }
+
+  a:hover,
+  a:focus {
+    text-decoration: underline;
+    outline: none;
+  }
+
+  header {
+    background-color: var(--primary-color);
+    color: var(--text-light);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+
+  .nav-container {
+    max-width: 1024px;
+    margin: 0 auto;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--text-light);
+  }
+
+  #nav-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: none;
+    padding: 0.25rem;
+  }
+
+  #nav-toggle:focus {
+    outline: 2px solid var(--text-light);
+    outline-offset: 2px;
+  }
+
+  .hamburger,
+  .hamburger::before,
+  .hamburger::after {
+    display: block;
+    background-color: var(--text-light);
+    height: 3px;
+    width: 25px;
+    border-radius: 2px;
+    position: relative;
+    transition: background-color var(--transition-speed);
+  }
+
+  .hamburger::before,
+  .hamburger::after {
+    content: "";
+    position: absolute;
+    left: 0;
+  }
+
+  .hamburger::before {
+    top: -8px;
+  }
+
+  .hamburger::after {
+    top: 8px;
+  }
+
+  .nav-menu {
+    list-style: none;
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-menu li a {
+    color: var(--text-light);
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    transition: background-color var(--transition-speed);
+  }
+
+  .nav-menu li a:hover,
+  .nav-menu li a:focus {
+    background-color: var(--primary-dark);
+    outline: none;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    user-select: none;
+    transition: background-color var(--transition-speed), color var(--transition-speed);
+  }
+
+  .btn-primary {
+    background-color: var(--text-light);
+    color: var(--primary-color);
+    border: 2px solid var(--text-light);
+  }
+
+  .btn-primary:hover,
+  .btn-primary:focus {
+    background-color: var(--primary-dark);
+    color: var(--text-light);
+    border-color: var(--primary-dark);
+    outline: none;
+  }
+
+  .btn-secondary {
+    background-color: transparent;
+    color: var(--text-light);
+    border: 2px solid var(--text-light);
+  }
+
+  .btn-secondary:hover,
+  .btn-secondary:focus {
+    background-color: var(--text-light);
+    color: var(--primary-color);
+    outline: none;
+  }
+
+  main {
+    flex-grow: 1;
+    max-width: 1024px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--background-light);
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    gap: 2rem;
+  }
+
+  .hero-content {
+    flex: 1 1 320px;
+    max-width: 480px;
+  }
+
+  .hero-content h1 {
+    font-size: 2.5rem;
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-content p {
+    font-size: 1.125rem;
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-image {
+    flex: 1 1 320px;
+    max-width: 320px;
+  }
+
+  #features,
+  #how-it-works,
+  #safety {
+    margin-top: 3rem;
+  }
+
+  h2 {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    border-bottom: 3px solid var(--primary-color);
+    padding-bottom: 0.25rem;
+  }
+
+  .feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .feature-list li {
+    background-color: var(--background-light);
+    border-radius: var(--border-radius);
+    padding: 1rem 1.25rem;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+  }
+
+  .feature-list h3 {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    color: var(--primary-dark);
+  }
+
+  .steps-list {
+    padding-left: 1.25rem;
+    margin: 0;
+  }
+
+  .steps-list li {
+    margin-bottom: 1rem;
+    font-size: 1.125rem;
+  }
+
+  #safety ul {
+    list-style: disc inside;
+    margin: 0;
+    padding-left: 1rem;
+  }
+
+  footer {
+    background-color: var(--primary-dark);
+    color: var(--text-light);
+    padding: 1rem 1rem;
+  }
+
+  .footer-container {
+    max-width: 1024px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .footer-nav {
+    list-style: none;
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .footer-nav a {
+    color: var(--text-light);
+    font-size: 0.9rem;
+  }
+
+  .footer-nav a:hover,
+  .footer-nav a:focus {
+    text-decoration: underline;
+    outline: none;
+  }
+
+  @media (max-width: 768px) {
+    #nav-toggle {
+      display: block;
+    }
+
+    .nav-menu {
+      flex-direction: column;
+      background-color: var(--primary-color);
+      position: absolute;
+      top: 56px;
+      right: 0;
+      width: 200px;
+      border-radius: 0 0 var(--border-radius) var(--border-radius);
+      box-shadow: 0 4px 8px rgb(0 0 0 / 0.15);
+    }
+
+    .nav-menu[hidden] {
+      display: none !important;
+    }
+
+    .nav-menu li a {
+      padding: 0.75rem 1rem;
+      display: block;
+    }
+
+    .hero {
+      flex-direction: column;
+      padding: 1.5rem;
+    }
+
+    .hero-content,
+    .hero-image {
+      max-width: 100%;
+      flex: none;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const navToggle = document.getElementById('nav-toggle');
+    const navMenu = document.getElementById('nav-menu');
+
+    navToggle.addEventListener('click', () => {
+      const expanded = navToggle.getAttribute('aria-expanded') === 'true';
+      navToggle.setAttribute('aria-expanded', String(!expanded));
+      if (expanded) {
+        navMenu.hidden = true;
+      } else {
+        navMenu.hidden = false;
+        // Focus first link for accessibility
+        const firstLink = navMenu.querySelector('a');
+        if (firstLink) {
+          firstLink.focus();
+        }
+      }
+    });
+
+    // Close menu when focus moves outside or on Escape key
+    document.addEventListener('click', (event) => {
+      if (!navMenu.contains(event.target) && event.target !== navToggle) {
+        navMenu.hidden = true;
+        navToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !navMenu.hidden) {
+        navMenu.hidden = true;
+        navToggle.setAttribute('aria-expanded', 'false');
+        navToggle.focus();
+      }
+    });
+  })();
+</script>
